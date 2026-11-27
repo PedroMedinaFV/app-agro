@@ -1,6 +1,6 @@
 # Primer entregable: planificacion, anexos, cambios y consulta externa
 
-Fecha de alcance: 2026-11-27. Prioridad acordada por el usuario. Planificacion/anexos implementados previamente; consulta externa de primera foto implementada y recorrido HTTP/PostgreSQL aprobado aisladamente. La regresion completa obtuvo 24/25 aprobados y un timeout de transaccion en ese recorrido: queda pendiente una corrida completa sin ese fallo. Instalacion operativa de la migracion y consumidor externo real pendientes. Solicitudes de cambio y ejecucion manual comunicada siguen pendientes. No hay escritura en ALBOR.
+Fecha de alcance: 2026-11-27. Prioridad acordada por el usuario. Planificacion/anexos y consulta externa implementados. Regresion completa posterior a las mejoras de timeout: 26/26 aprobados, incluidas fotos externas y expiracion real con rollback; el intento historico 24/25 queda documentado. Instalacion operativa de la migracion y consumidor externo real pendientes. Solicitudes de cambio y ejecucion manual comunicada siguen pendientes. No hay escritura en ALBOR.
 
 ## Resultado esperado
 

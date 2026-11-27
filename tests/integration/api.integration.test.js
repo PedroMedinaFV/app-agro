@@ -416,3 +416,4 @@ test('padrones: materializacion por cliente es idempotente y no recicla IDs/alia
 require('./padrones-maestros')({ prisma, request, clientes, usuarios, campos });
 require('./anexos-planificacion')({ prisma, request, clientes, usuarios, campos });
 require('./integraciones-externas')({ prisma, request, clientes, campos });
+require('./planificacion-timeout')({ prisma });

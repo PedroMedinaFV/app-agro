@@ -46,7 +46,8 @@ export async function validarPoliticaDocumento(
   if (!existente && !permitirNuevoAnexo) throw crearErrorValidacion('Crea el anexo desde la planificacion original.', 409);
   const original = await tx.planificacionAgricola.findFirst({
     where: { id: plan.planificacionOriginalId || '', clienteId: plan.clienteId, tipoDocumento: 'base', estado: 'cerrada', escenarioOriginal: true },
-    include: { lineas: true, alcance: true },
+    select: { campaniaErpId: true, alcance: { select: { loteAppId: true } },
+      lineas: { select: { loteAppId: true, actividadAppId: true, protocoloId: true, hectareasPlanificadas: true } } },
   });
   if (!original || original.campaniaErpId !== plan.campaniaErpId) throw crearErrorValidacion('El anexo requiere una original cerrada del mismo cliente y campania.', 409);
   if (!original.lineas.length || original.lineas.some((l) => !l.actividadAppId || !l.protocoloId || l.hectareasPlanificadas <= 0)

@@ -4,6 +4,8 @@ Fecha: 2026-11-13. Estado: implementado y probado automaticamente. Requiere inst
 
 ## Proposito y ejemplo
 
+Guardado y timeout: la politica del anexo consulta solo integridad de la original y evita otra lectura redundante. El guardado/alta/cierre tiene diagnostico transaccional; una expiracion confirmada revierte la operacion y devuelve 503 con referencia para soporte. No hay reintento automatico. Limites y validacion en [TIMEOUT_PLANIFICACION.md](TIMEOUT_PLANIFICACION.md).
+
 Actualizacion 2026-11-27: el cierre tambien persiste una foto externa inmutable por documento; requiere `20261127120000_fotos_integracion_externa`. El endpoint externo entrega original y anexos separados, sin cambios posteriores ni el consolidado interno. El nuevo recorrido HTTP/PostgreSQL aprobo tras reactivar la base, incluida la publicacion de un anexo y preservacion de la original. Contrato, credenciales y evidencia en [API_PLANIFICACION_EXTERNA.md](API_PLANIFICACION_EXTERNA.md).
 
 Permitir planificar unidades productivas incorporadas despues del cierre de la planificacion inicial de una campania, conservando intacta la decision original.

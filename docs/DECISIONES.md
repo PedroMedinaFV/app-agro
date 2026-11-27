@@ -1,5 +1,11 @@
 # Decisiones Tecnicas
 
+## 2026-11-27 - Presupuesto y diagnostico de transacciones de planificacion
+
+El P2028 de una corrida completa no identifica la causa del retraso: dos corridas aisladas aprobaron. Se conservan 60s de transaccion y 10s de adquisicion; se centraliza el envoltorio de guardado/cierre/alta de anexo y se miden conexion, etapas y confirmacion. Se elimina una lectura redundante de original al guardar anexos y la validacion de politica proyecta solo los atributos de integridad, sin snapshots completos. Los controles y la unidad de rollback permanecen en la transaccion.
+
+Un timeout confirmado se devuelve como HTTP 503 con codigo y referencia correlacionable, despues del rechazo transaccional. Errores ambiguos no prometen rollback y no se implementan reintentos automaticos. Los logs excluyen payloads/SQL/secretos y no afectan el resultado si falla el logger. La prueba PostgreSQL fuerza una expiracion y demuestra rollback de una escritura previa. Muestras de tiempos, limites, diagnostico y evidencia en [TIMEOUT_PLANIFICACION.md](TIMEOUT_PLANIFICACION.md). Reducir trabajo y manejar la disponibilidad no prueba que se elimino la causa historica; la regresion completa se valida por separado.
+
 ## 2026-11-27 - Primera foto externa y credenciales de lectura
 
 La aplicacion consumidora recibe exclusivamente la primera foto aprobada de la original y de cada anexo cerrado, con el mismo DTO y sin fusionar documentos. Obtiene cambios posteriores desde ALBOR. El cierre persiste `FotoPlanificacion` en su transaccion; el trigger rechaza UPDATE/DELETE. Las vinculaciones pueden mover FK pero nunca reescriben los IDs/datos copiados dentro de la foto. Historicos sin foto se materializan desde snapshots suficientes; si faltan se rechaza con 409, sin consultar maestros para inventar historia.

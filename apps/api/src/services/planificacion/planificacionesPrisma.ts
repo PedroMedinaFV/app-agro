@@ -1,5 +1,6 @@
 import { bloquearPadronesCliente } from './consolidarCopiaErp';
 import { guardarFoto } from '../integracionesExternas/fotos';
+import { ejecutarTransaccionPlanificacion, medirEtapaPlanificacion as medir } from './transaccionPlanificacion';
 import { guardarAlcance, normalizarAlcanceDocumento, lotesDelDocumento, validarDisponibilidadAlcance, validarIntegridadCierre, validarPoliticaDocumento } from './politicaDocumentosPlanificacion';
 import type {
   CerrarPlanificacionRequest,
@@ -89,8 +90,6 @@ const incluirPlanificacion = {
     orderBy: { createdAt: 'asc' as const },
   },
 };
-
-const TIMEOUT_TRANSACCION_PLANIFICACION_MS = 60000;
 
 export async function obtenerPlanificacionesPersistidas(clienteId: string) {
   const registros = await prisma.planificacionAgricola.findMany({
@@ -225,10 +224,8 @@ export async function guardarPlanificacionPersistida(
   await validarPlanificacion(planificacion);
 
   try {
-    return await prisma.$transaction((tx) => guardarPlanificacionEnTransaccion(tx, id, request, usuario), {
-      maxWait: 10000,
-      timeout: TIMEOUT_TRANSACCION_PLANIFICACION_MS,
-    });
+    return await ejecutarTransaccionPlanificacion(prisma, { operacion: 'guardar', planificacionId: id, clienteId: planificacion.clienteId },
+      (tx) => guardarPlanificacionEnTransaccion(tx, id, request, usuario));
   } catch (error) {
     // La auditoria de un rechazo debe persistir fuera de la transaccion revertida.
     if ((error as { statusCode?: number }).statusCode === 409) {
@@ -251,11 +248,11 @@ export async function guardarPlanificacionEnTransaccion(
 ): Promise<GuardarPlanificacionResponse> {
   const planificacion = { ...request.planificacion, id };
   validarClienteSesion(planificacion.clienteId, usuario);
-  await bloquearPadronesCliente(tx, planificacion.clienteId);
-  const existente = await tx.planificacionAgricola.findUnique({
+  await medir('bloqueo_cliente', () => bloquearPadronesCliente(tx, planificacion.clienteId));
+  const existente = await medir('leer_documento', () => tx.planificacionAgricola.findUnique({
     where: { id },
     include: incluirPlanificacion,
-  });
+  }));
 
   if (existente) validarClienteSesion(existente.clienteId, usuario);
   if (existente?.estado === 'cerrada' || existente?.estado === 'deshabilitada') {
@@ -273,10 +270,11 @@ export async function guardarPlanificacionEnTransaccion(
     throw crearErrorValidacion('La planificacion esta cerrada o deshabilitada y no puede modificarse.', 409);
   }
 
-  await normalizarAlcanceDocumento(tx, planificacion);
-  await validarPoliticaDocumento(tx, planificacion, existente ? mapearPlanificacion(existente) : null, opciones.crearAnexo);
-  await validarDisponibilidadAlcance(tx, planificacion);
-  const escenarioOriginalCerrado = await tx.planificacionAgricola.findFirst({
+  await medir('normalizar_alcance', () => normalizarAlcanceDocumento(tx, planificacion));
+  await medir('politica_documento', () => validarPoliticaDocumento(tx, planificacion, existente ? mapearPlanificacion(existente) : null, opciones.crearAnexo));
+  await medir('disponibilidad_lotes', () => validarDisponibilidadAlcance(tx, planificacion));
+  // La politica del anexo ya valido su original cerrada en la misma transaccion.
+  const escenarioOriginalCerrado = planificacion.tipoDocumento === 'anexo' ? null : await medir('escenario_original', () => tx.planificacionAgricola.findFirst({
     where: {
       clienteId: planificacion.clienteId,
       campaniaErpId: planificacion.campaniaErpId,
@@ -284,14 +282,14 @@ export async function guardarPlanificacionEnTransaccion(
       escenarioOriginal: true,
       id: { not: id },
     },
-  });
+  }));
 
   if (escenarioOriginalCerrado && planificacion.tipoDocumento !== 'anexo') {
     throw crearErrorValidacion('La campania ya tiene una planificacion cerrada como escenario original. No se pueden crear ni editar otros escenarios activos.', 409);
   }
 
-  await validarAlcanceLineasPlanificacion(tx, planificacion);
-  await tx.planificacionAgricola.upsert({
+  await medir('referencias_lineas', () => validarAlcanceLineasPlanificacion(tx, planificacion));
+  await medir('guardar_cabecera', () => tx.planificacionAgricola.upsert({
     where: { id },
     update: {
       campaniaErpId: planificacion.campaniaErpId,
@@ -322,18 +320,18 @@ export async function guardarPlanificacionEnTransaccion(
       createdBy: usuario?.id,
       updatedBy: usuario?.id,
     },
-  });
+  }));
 
-  await reemplazarLineas(tx, planificacion);
-  await guardarAlcance(tx, planificacion);
+  await medir('guardar_lineas', () => reemplazarLineas(tx, planificacion));
+  await medir('guardar_alcance', () => guardarAlcance(tx, planificacion));
 
-  const completo = await tx.planificacionAgricola.findUniqueOrThrow({
+  const completo = await medir('leer_resultado', () => tx.planificacionAgricola.findUniqueOrThrow({
     where: { id },
     include: incluirPlanificacion,
-  });
+  }));
   const planificacionMapeada = mapearPlanificacion(completo);
 
-  await registrarAuditoria(tx, {
+  await medir('auditoria', () => registrarAuditoria(tx, {
     clienteId: planificacion.clienteId,
     usuario,
     entidad: 'PlanificacionAgricola',
@@ -346,7 +344,7 @@ export async function guardarPlanificacionEnTransaccion(
     metadata: {
       detalle: 'Las lineas se guardan en tabla PlanificacionAgricolaLinea y se audita un resumen para evitar payloads masivos.',
     },
-  });
+  }));
 
   return {
     planificacion: planificacionMapeada,
@@ -360,10 +358,8 @@ export async function cerrarPlanificacionPersistida(
   request: CerrarPlanificacionRequest,
   usuario?: UsuarioAuditoria,
 ): Promise<CerrarPlanificacionResponse> {
-  return prisma.$transaction((tx) => cerrarPlanificacionEnTransaccion(tx, id, request, usuario), {
-    maxWait: 10000,
-    timeout: TIMEOUT_TRANSACCION_PLANIFICACION_MS,
-  });
+  return ejecutarTransaccionPlanificacion(prisma, { operacion: 'cerrar', planificacionId: id, clienteId: usuario?.clienteId },
+    (tx) => medir('cierre_atomico', () => cerrarPlanificacionEnTransaccion(tx, id, request, usuario)));
 }
 
 export async function cerrarPlanificacionEnTransaccion(

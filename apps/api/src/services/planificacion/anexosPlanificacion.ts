@@ -7,6 +7,7 @@ import { guardarPlanificacionEnTransaccion } from './planificacionesPrisma';
 import { crearErrorValidacion } from './validacionesPlanificacion';
 import type { UsuarioAuditoria } from './auditoria';
 import { resolverLotesCanonicos } from './politicaDocumentosPlanificacion';
+import { ejecutarTransaccionPlanificacion, medirEtapaPlanificacion as medir } from './transaccionPlanificacion';
 
 export async function obtenerLotesElegiblesAnexo(originalId: string, usuario?: UsuarioAuditoria) {
   const clienteId = obtenerClienteSesion(usuario);
@@ -27,14 +28,14 @@ export async function crearAnexoPlanificacion(originalId: string, datos: CrearAn
   if (!datos || typeof datos.nombre !== 'string' || !datos.nombre.trim() || typeof datos.motivoIncorporacion !== 'string'
     || typeof datos.fechaIncorporacion !== 'string' || !Array.isArray(datos.loteAppIds) || !datos.loteAppIds.length
     || datos.loteAppIds.some((id) => typeof id !== 'string' || !id)) throw crearErrorValidacion('Indica nombre, motivo, fecha y al menos un lote para el anexo.');
-  return prisma.$transaction(async (tx) => {
-    await bloquearPadronesCliente(tx, clienteId);
-    const original = await tx.planificacionAgricola.findFirst({ where: { id: originalId, clienteId, tipoDocumento: 'base', escenarioOriginal: true, estado: 'cerrada' } });
+  const id = randomUUID();
+  return ejecutarTransaccionPlanificacion(prisma, { operacion: 'crear_anexo', planificacionId: id, clienteId }, async (tx) => {
+    await medir('bloqueo_original', () => bloquearPadronesCliente(tx, clienteId));
+    const original = await medir('leer_original', () => tx.planificacionAgricola.findFirst({ where: { id: originalId, clienteId, tipoDocumento: 'base', escenarioOriginal: true, estado: 'cerrada' } }));
     if (!original) throw crearErrorValidacion('No existe una original cerrada accesible para crear el anexo.', 404);
-    const ids = [...new Set(await resolverLotesCanonicos(tx, clienteId, datos.loteAppIds))];
-    const lotes = await tx.loteApp.findMany({ where: { clienteId, id: { in: ids } }, include: { campo: true } });
+    const ids = [...new Set(await medir('resolver_aliases', () => resolverLotesCanonicos(tx, clienteId, datos.loteAppIds)))];
+    const lotes = await medir('leer_lotes', () => tx.loteApp.findMany({ where: { clienteId, id: { in: ids } }, include: { campo: true } }));
     if (lotes.length !== ids.length) throw crearErrorValidacion('Los lotes deben pertenecer al cliente.', 403);
-    const id = randomUUID();
     const ahora = new Date().toISOString();
     const lineas: PlanificacionAgricolaLinea[] = lotes.map((lote) => ({
       id: randomUUID(), planificacionId: id, empresaErpId: lote.campo.empresaErpId,
@@ -51,5 +52,5 @@ export async function crearAnexoPlanificacion(originalId: string, datos: CrearAn
       alcanceLoteIds: ids, estado: 'borrador', escenarioOriginal: false, lineas, createdAt: ahora, updatedAt: ahora,
     };
     return guardarPlanificacionEnTransaccion(tx, id, { planificacion, origen: 'web', motivo: datos.motivoIncorporacion }, usuario, { crearAnexo: true });
-  }, { timeout: 60000, maxWait: 10000 });
+  });
 }
