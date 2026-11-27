@@ -4,11 +4,15 @@ Fecha: 2026-11-13. Estado: implementado y probado automaticamente. Requiere inst
 
 ## Proposito y ejemplo
 
+Actualizacion 2026-11-27: el cierre tambien persiste una foto externa inmutable por documento; requiere `20261127120000_fotos_integracion_externa`. El endpoint externo entrega original y anexos separados, sin cambios posteriores ni el consolidado interno. El nuevo recorrido HTTP/PostgreSQL aprobo tras reactivar la base, incluida la publicacion de un anexo y preservacion de la original. Contrato, credenciales y evidencia en [API_PLANIFICACION_EXTERNA.md](API_PLANIFICACION_EXTERNA.md).
+
 Permitir planificar unidades productivas incorporadas despues del cierre de la planificacion inicial de una campania, conservando intacta la decision original.
 
 Ejemplo: se cierra la planificacion 26/27 con 1.000 ha. Luego ingresa un campo con 200 ha y se crea el Anexo 1. Este recorre el mismo proceso de carga, calculo, validacion y cierre, limitado a los lotes incorporados. La consulta muestra original (1.000 ha), anexo cerrado (200 ha) y consolidado vigente (1.200 ha), suponiendo un solo cultivo por superficie. Un Anexo 2 futuro se asocia a la misma original.
 
 Un anexo es una ampliacion del alcance aprobado. Los escenarios actuales son alternativas previas a elegir la planificacion original. Los anexos cerrados se suman a la original y pueden coexistir; no compiten para reemplazarla.
+
+Evolucion propuesta el 2026-11-16: [Gestion de cambios de campania y ejecucion en ALBOR](SOLICITUDES_CAMBIO_Y_NOTIFICACIONES.md) aborda modificaciones del planteo ya cargado en gestion, con simulacion de impacto, comunicacion y confirmacion de ejecucion ERP. Mantiene la original como historia y registra revisiones de gestion; no convierte estas modificaciones en anexos ni cambia el alcance implementado de este documento.
 
 ## Alcance de la primera version
 

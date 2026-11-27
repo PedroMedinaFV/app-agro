@@ -1,4 +1,5 @@
 import { bloquearPadronesCliente } from './consolidarCopiaErp';
+import { guardarFoto } from '../integracionesExternas/fotos';
 import { guardarAlcance, normalizarAlcanceDocumento, lotesDelDocumento, validarDisponibilidadAlcance, validarIntegridadCierre, validarPoliticaDocumento } from './politicaDocumentosPlanificacion';
 import type {
   CerrarPlanificacionRequest,
@@ -538,6 +539,7 @@ export async function cerrarPlanificacionEnTransaccion(
     include: incluirPlanificacion,
   });
   const planificacionMapeada = mapearPlanificacion(cerrada);
+  await guardarFoto(tx, planificacionMapeada, 'cierre');
 
   await registrarAuditoria(tx, {
     clienteId: existente.clienteId,

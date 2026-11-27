@@ -92,7 +92,10 @@ GitHub Actions configura ambos controles en PR y push a `main`/`testing`, con Po
 - [Plan de accion](docs/PLAN_ACCION_ESTABILIZACION.md): etapas y criterios de cierre.
 - [Estado de estabilidad](docs/ESTABILIDAD_MVP.md): evidencia de verificaciones y pendientes.
 - [Planificacion agricola](docs/PLANIFICACION_AGRICOLA.md) y [modelo de datos](docs/MODELO_PLANIFICACION_V1.md).
+- [Primer entregable de planificacion](docs/PRIMER_ENTREGABLE_PLANIFICACION.md): prioridad vigente, alcance de planificacion/anexos/cambios y contrato de consulta externa.
+- [API externa de primera foto](docs/API_PLANIFICACION_EXTERNA.md): contrato v1, credenciales revocables, instalacion, ejemplos y evidencia de pruebas PostgreSQL aisladas.
 - [Anexos de planificacion](docs/ANEXOS_PLANIFICACION.md): incorporacion de nuevas unidades despues del cierre, editor compartido, reservas por lote y consolidado de campania; requiere migracion de anexos.
+- [Gestion de cambios de campania y ejecucion en ALBOR](docs/SOLICITUDES_CAMBIO_Y_NOTIFICACIONES.md): propuesta para reemplazar Excel, simular impacto, comunicar cambios y trazar su ejecucion en ERP; pendiente de implementar.
 - [Roles y permisos](docs/ROLES_Y_PERMISOS.md), [seguridad](docs/SEGURIDAD.md) y [auditoria](docs/AUDITORIA.md).
 - [Autenticacion y errores](docs/AUTENTICACION.md): validaciones, JWT, configuracion y pruebas HTTP.
 - [Registros offline](docs/OFFLINE.md): aislamiento por propietario, persistencia, adjuntos, reintentos y recuperacion de registros anteriores.

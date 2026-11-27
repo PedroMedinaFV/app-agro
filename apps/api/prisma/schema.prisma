@@ -26,6 +26,8 @@ model Usuario {
 }
 
 model Cliente {
+  credencialesExternas CredencialExterna[]
+  fotosPlanificacion FotoPlanificacion[]
   id                          String                        @id @default(uuid())
   nombre                      String
   activo                      Boolean                       @default(true)
@@ -1052,6 +1054,7 @@ model ProtocoloInsumo {
 }
 
 model PlanificacionAgricola {
+  fotoExportacion FotoPlanificacion?
   tipoDocumento          String                       @default("base")
   planificacionOriginalId String?
   original                PlanificacionAgricola?       @relation("AnexosPlanificacion", fields: [planificacionOriginalId], references: [id], onDelete: Restrict)
@@ -1094,6 +1097,34 @@ model PlanificacionAlcanceLote {
   lote LoteApp @relation(fields: [loteAppId], references: [id], onDelete: Restrict)
   @@id([planificacionId, loteAppId])
   @@index([loteAppId])
+}
+
+model FotoPlanificacion {
+  planificacionId String @id
+  planificacion PlanificacionAgricola @relation(fields: [planificacionId], references: [id], onDelete: Restrict)
+  clienteId String
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  versionContrato Int @default(1)
+  origen String
+  documento Json
+  createdAt DateTime @default(now())
+  @@index([clienteId])
+}
+
+model CredencialExterna {
+  id String @id
+  clienteId String
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  nombre String
+  secretoHash String
+  todosLosCampos Boolean @default(false)
+  campoAppIds String[] @default([])
+  expiraAt DateTime?
+  revocadaAt DateTime?
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([clienteId])
 }
 
 model PlanificacionLoteAprobado {

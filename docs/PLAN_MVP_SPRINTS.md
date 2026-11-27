@@ -2,6 +2,8 @@
 
 ## Objetivo del MVP
 
+Prioridad actualizada el 2026-11-27: el primer entregable se concentra en **planificacion, anexos, solicitudes de cambio del planteo y API de consulta para aplicaciones externas**. Recorridas/monitoreos y otras ampliaciones dejan de ser el siguiente bloque funcional prioritario. Alcance, estado, contrato externo propuesto y criterios de cierre en [PRIMER_ENTREGABLE_PLANIFICACION.md](PRIMER_ENTREGABLE_PLANIFICACION.md). La primera etapa comunica cambios para ejecucion manual en ALBOR; la escritura automatizada sigue en la etapa posterior acordada.
+
 Llegar a una primera version usable de Agro App que permita:
 
 - conectarse con ALBOR Agro;
@@ -563,7 +565,13 @@ Estado al 2026-11-13: implementado en codigo, pendiente instalacion operativa y 
 
 Diseno, responsabilidades, modelo propuesto, transacciones y criterios de aceptacion en [ANEXOS_PLANIFICACION.md](ANEXOS_PLANIFICACION.md). Entrega prevista por bloques: contratos/migracion y alcance, casos de uso API, editor web reutilizado, consulta consolidada y consumidores web/mobile, pruebas/documentacion. Se implementan editor reutilizado, creacion/cierre, alcance/reservas por lote, lectura consolidada con exportacion CSV y consumidores operativos web/mobile. Requiere la migracion `20261113120000_anexos_planificacion`; ver evidencia en `ESTABILIDAD_MVP.md`.
 
-### Otras funcionalidades posteriores
+### Propuesta: gestion de cambios de campania y ejecucion en ALBOR (2026-11-16)
+
+Estado: diseno corregido segun aclaracion del usuario; pendiente implementar. Luego del cierre y carga de la planificacion en ALBOR, centralizar en App los cambios que hoy se comunican por Excel: operador/gerente propone modificaciones de cualquier componente del planteo, evalua impacto y las comunica al responsable de gestion agricola, quien ejecuta en ALBOR y confirma los valores efectivamente aplicados. Distinguir original historica, vigente confirmado en gestion y simulacion de pendientes, con trazabilidad e impacto sobre ingresos, costos y margen. No imponer una aprobacion jerarquica no solicitada ni confundir lectura de notificaciones con ejecucion ERP.
+
+Diseno en [SOLICITUDES_CAMBIO_Y_NOTIFICACIONES.md](SOLICITUDES_CAMBIO_Y_NOTIFICACIONES.md), que reemplaza la propuesta anterior de avisos/aprobaciones genericas. Dos etapas confirmadas por el usuario: (1) App comunica/notifica, el responsable ejecuta en ALBOR y confirma; (2) App ejecuta directamente en ALBOR y notifica el resultado al responsable, que supervisa y atiende excepciones. Compartir base/versiones, items, simulacion e historial, diferenciando ejecutor manual/integrado. La segunda etapa requiere verificar contratos ERP, cola durable, idempotencia, conciliacion y resultados parciales; el responsable no repite una operacion ya ejecutada por App. Los anexos siguen siendo incorporaciones de nuevas unidades; este modulo gestiona modificaciones del planteo existente. Sin cambios funcionales ni envios reales en esta etapa.
+
+### Otras funcionalidades posteriores pendientes
 
 Quedan para version posterior:
 
@@ -591,11 +599,12 @@ Quedan para version posterior:
 
 ## Proximo paso recomendado
 
-Cerrar el primer corte de Sprint 10:
+Cerrar el primer entregable de planificacion, segun la prioridad del 2026-11-27:
 
-1. aplicar migracion de recorridas en base local;
-2. validar crear/cerrar recorrida desde web;
-3. validar observacion asociada a recorrida;
-4. agregar detalle de recorrida con observaciones vinculadas;
-5. preparar contrato mobile/offline para recorridas;
-6. validar flujo completo con migracion aplicada.
+1. Verificar instalacion y recorrido real de planificacion/anexos, completando los pendientes funcionales que aparezcan.
+2. Implementar revisiones y solicitudes de cambio sobre actividades por lote, superficies, dosis, indice de aplicacion, insumos y supuestos economicos, con simulacion de impacto.
+3. Completar comunicacion al responsable de gestion agricola, seguimiento y confirmacion de lo ejecutado manualmente en ALBOR, preservando la original.
+4. Publicar una API externa de lectura versionada y autenticada con `data.planificacion` y `data.anexos`: primera foto aprobada de cada documento, con el mismo esquema y detalle productivo/economico. Las solicitudes/cambios posteriores no se exportan por esa API; el consumidor los obtiene desde ALBOR.
+5. Validar el recorrido completo y un consumidor externo, documentar contratos/operacion y registrar evidencia antes de dar el entregable por terminado.
+
+Actualizacion 2026-11-27: el bloque de consulta externa esta implementado, con fotos inmutables por documento, credenciales revocables y alcance por cliente/campos. El nuevo recorrido HTTP/PostgreSQL aprobo aisladamente tras reactivar la base; replay de 37 migraciones y limpieza del esquema temporal confirmados. La regresion completa obtuvo 24/25 aprobados y un timeout al guardar el anexo del caso externo: requiere una corrida completa sin ese fallo, instalar operativamente `20261127120000_fotos_integracion_externa` y validar un consumidor externo real. Guia en [API_PLANIFICACION_EXTERNA.md](API_PLANIFICACION_EXTERNA.md). El modulo de solicitudes/cambios sigue pendiente; el entregable integral no se considera terminado. Alcance y criterios en [PRIMER_ENTREGABLE_PLANIFICACION.md](PRIMER_ENTREGABLE_PLANIFICACION.md).

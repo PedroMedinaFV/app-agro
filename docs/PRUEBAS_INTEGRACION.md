@@ -103,6 +103,10 @@ Estas correcciones mantienen contratos existentes; endurecen autorizacion y vali
 
 ## Uso y diagnostico
 
+Resultado de la regresion completa del 2026-11-27: 24/25 aprobados, un P2028 por transaccion expirada al guardar el anexo del caso externo. El caso externo habia aprobado aislado; esto no permite declarar verde toda la corrida. Los limites de timeout se mantienen y la causa de la demora queda por determinar. Ver detalle, duraciones y schemas eliminados en [ESTABILIDAD_MVP.md](ESTABILIDAD_MVP.md).
+
+El recorrido `integracion externa HTTP` agrega consulta de fotos, credenciales externas y sus permisos, rotacion/revocacion/vencimiento, ETag, exclusion de borradores, incorporacion de anexo, inmutabilidad SQL y conservacion de la respuesta ante cambios de maestros/consolidacion ERP. Requiere la migracion `20261127120000_fotos_integracion_externa`. El 2026-11-27 aprobo tras reactivar la base: 37 migraciones aplicadas y esquema temporal eliminado. Se corrigieron la descripcion obligatoria del protocolo ficticio y la peticion condicional de fetch; se verifica tanto 304 al revalidar con max-age=0 como 200 si el cliente envia no-cache. Los errores 23514 en las pruebas de UPDATE/DELETE son rechazos esperados del trigger inmutable. Diagnostico: `node scripts/run-integration-tests.js '--test-name-pattern=integracion externa HTTP'` despues de compilar API; CI mantiene la suite completa.
+
 ```powershell
 pnpm test
 pnpm test:integration

@@ -19,15 +19,16 @@ let servidor;
 let base;
 const sesiones = {};
 
-async function request(ruta, { usuario, body, method = body === undefined ? 'GET' : 'POST', token, raw, timeout = 30000 } = {}) {
+async function request(ruta, { usuario, body, method = body === undefined ? 'GET' : 'POST', token, raw, headers, timeout = 30000 } = {}) {
   const respuesta = await fetch(base + ruta, {
     method, headers: { 'Content-Type': 'application/json', Connection: 'close',
       ...((token || sesiones[usuario]?.token) ? { Authorization: `Bearer ${token || sesiones[usuario].token}` } : {}),
+      ...headers,
     },
     body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
     signal: AbortSignal.timeout(timeout),
   });
-  return { status: respuesta.status, body: await respuesta.json() };
+  return { status: respuesta.status, headers: respuesta.headers, body: respuesta.status === 304 ? null : await respuesta.json() };
 }
 
 test.before(async () => {
@@ -414,3 +415,4 @@ test('padrones: materializacion por cliente es idempotente y no recicla IDs/alia
 
 require('./padrones-maestros')({ prisma, request, clientes, usuarios, campos });
 require('./anexos-planificacion')({ prisma, request, clientes, usuarios, campos });
+require('./integraciones-externas')({ prisma, request, clientes, campos });

@@ -1,5 +1,7 @@
 import { resolverAliasesPadrones } from './middleware/aliasesPadrones';
 import express from 'express';
+import integracionesExternasRuta from './routes/integracionesExternas';
+import adminIntegracionesExternasRuta from './routes/adminIntegracionesExternas';
 import cors from 'cors';
 import bodyParser from 'body-parser';
 import homeRuta from './routes/home';
@@ -48,6 +50,8 @@ export function crearApp() {
 
   app.use('/home', homeRuta);
   app.use('/auth', authRuta);
+  app.use('/integraciones/v1', integracionesExternasRuta);
+  app.use('/admin/integraciones-externas', autenticacionBasica, requierePermiso('usuarios:gestionar'), adminIntegracionesExternasRuta);
   app.use('/usuarios', autenticacionBasica, resolverAliasesPadrones, usuariosRuta);
   app.use('/sincronizacion', autenticacionBasica, resolverAliasesPadrones, requierePermiso('registros:sincronizar'), sincronizacionRuta);
   app.use('/erp', autenticacionBasica, resolverAliasesPadrones, requierePermiso('erp:leer'), erpRuta);

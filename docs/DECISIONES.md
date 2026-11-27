@@ -1,5 +1,13 @@
 # Decisiones Tecnicas
 
+## 2026-11-27 - Primera foto externa y credenciales de lectura
+
+La aplicacion consumidora recibe exclusivamente la primera foto aprobada de la original y de cada anexo cerrado, con el mismo DTO y sin fusionar documentos. Obtiene cambios posteriores desde ALBOR. El cierre persiste `FotoPlanificacion` en su transaccion; el trigger rechaza UPDATE/DELETE. Las vinculaciones pueden mover FK pero nunca reescriben los IDs/datos copiados dentro de la foto. Historicos sin foto se materializan desde snapshots suficientes; si faltan se rechaza con 409, sin consultar maestros para inventar historia.
+
+Se eligen credenciales aleatorias de 256 bits, digest SHA-256, revocacion/rotacion y alcance por cliente/campos. Su alta requiere autorizacion economica explicita y sesion administrativa; el consumidor no usa JWT humano. La lectura entrega la familia completa o responde 403, incluidos los campos de anexos. Los aliases de campo resuelven permisos actuales sin alterar la respuesta historica. Consultas y cierres comparten el lock por cliente y la consulta revalida el token dentro de la transaccion. ETag canonico permite revalidar despues de autorizar. La serializacion por cliente prioriza consistencia; carga/latencia deben medirse antes de aumentar volumen.
+
+No hay escritura App -> ERP, provision automatica de credenciales ni aplicacion operativa de la migracion en este desarrollo. Monedas y unidades se copian cuando existen, sin asignar una moneda global inexistente ni convertir valores manuales ambiguos. Guia, contrato, pendientes de PostgreSQL/consumidor y ejemplos en [API_PLANIFICACION_EXTERNA.md](API_PLANIFICACION_EXTERNA.md).
+
 ## 2026-11-13 - Anexos y alcance aprobado de planificacion
 
 Se reutiliza `PlanificacionAgricola` diferenciando base/anexo; los anexos solo se crean mediante el caso de uso asociado a una original cerrada del mismo cliente/campania. Se conserva `escenarioOriginal` exclusivamente para la base elegida. Cada anexo guarda snapshots propios y se agrega al consolidado al cerrar, sin deshabilitar documentos previos.

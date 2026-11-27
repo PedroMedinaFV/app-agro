@@ -1,0 +1,52 @@
+{
+  "data": {
+    "planificacion": {
+      "id": "original-26-27",
+      "tipoDocumento": "base",
+      "planificacionOriginalId": null,
+      "numeroAnexo": null,
+      "campaniaErpId": "campania-26-27",
+      "nombre": "Campania 26/27 aprobada",
+      "descripcion": null,
+      "motivoIncorporacion": null,
+      "fechaIncorporacion": null,
+      "estado": "cerrada",
+      "cerradaAt": "2026-11-27T12:00:00.000Z",
+      "cerradaPor": "usuario-demo",
+      "lineas": [{
+        "id": "linea-demo",
+        "empresaErpId": "empresa-demo",
+        "campo": { "id": "campo-app-demo", "nombre": "Campo ejemplo", "campoErpId": "campo:1" },
+        "lote": { "id": "lote-app-demo", "nombre": "Lote 1", "loteErpId": null, "superficieTotal": 12, "superficieProductiva": 10 },
+        "actividad": { "id": "actividad-app-demo", "nombre": "Soja primera", "actividadErpId": "actividad:1" },
+        "cultivo": null,
+        "hectareasPlanificadas": 10,
+        "rindeEstimado": 3,
+        "protocolo": {
+          "origen": "referencia",
+          "protocoloId": "protocolo-demo",
+          "nombre": "Paquete aprobado",
+          "costoEstimadoPorHa": 150,
+          "costoTotalEstimado": 1500,
+          "etapas": [{
+            "id": "etapa-demo",
+            "protocoloId": "protocolo-demo",
+            "orden": 1,
+            "nombre": "Siembra",
+            "labores": [{ "id": "labor-demo", "etapaId": "etapa-demo", "nombre": "Siembra directa", "unidad": "ha", "indiceAplicacion": 1, "cantidadPorHa": 1, "costoUnitario": 80, "costoPorHa": 80 }],
+            "insumos": [{ "id": "insumo-protocolo-demo", "etapaId": "etapa-demo", "insumoAppId": "insumo-app-demo", "nombre": "Semilla soja", "unidad": "kg", "indiceAplicacion": 1, "dosisPorHa": 50, "precioUnitarioEstimado": 1.4, "costoPorHa": 70 }]
+          }]
+        },
+        "destinoVenta": { "origen": "manual", "destinoVenta": "Puerto ejemplo" },
+        "precioVenta": { "origen": "referencia", "referenciaId": "precio-demo", "destinoVenta": "Puerto ejemplo", "valor": 200, "moneda": "USD", "unidad": "tn", "fuente": "Ejemplo ficticio" },
+        "gastosComerciales": { "origen": "referencia", "referenciaId": "gasto-demo", "items": [{ "conceptoGastoComercialId": "flete-demo", "conceptoNombre": "Flete", "unidadCalculo": "Tn", "moneda": "USD", "valorPorTonelada": 20 }], "totalEstimado": 600 },
+        "ingresoBrutoEstimado": 6000,
+        "ingresoNetoEstimado": 5400,
+        "costoProduccionEstimado": 1500,
+        "margenBrutoEstimado": 3900
+      }],
+      "totales": { "hectareasCultivo": 10, "ingresoBrutoEstimado": 6000, "ingresoNetoEstimado": 5400, "costoProduccionEstimado": 1500, "margenBrutoEstimado": 3900 }
+    },
+    "anexos": []
+  }
+}

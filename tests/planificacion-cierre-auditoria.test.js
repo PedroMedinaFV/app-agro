@@ -66,8 +66,10 @@ function crearTx({ existente = crearPlanificacion(), alternativos = [] } = {}) {
   const lineasActualizadas = [];
   const planificacionesActualizadas = [];
   const updateManyCalls = [];
+  const fotos = [];
 
   const tx = {
+    fotoPlanificacion: { create: async (args) => { fotos.push(args.data); return args.data; } },
     $queryRaw: async () => [],
     planificacionLoteAprobado: { createMany: async () => ({count: 1}) },
     loteApp: {
@@ -293,6 +295,7 @@ function crearTx({ existente = crearPlanificacion(), alternativos = [] } = {}) {
         planificacionesActualizadas.push(args);
         const lineasCerradas = existente.lineas.map((linea) => ({
           ...linea,
+          ...lineasActualizadas.find((a) => a.where.id === linea.id)?.data,
           ingresoBrutoEstimado: linea.hectareasPlanificadas * linea.rindeEstimado * linea.precioVentaEstimado,
           ingresoNetoEstimado: (linea.hectareasPlanificadas * linea.rindeEstimado * linea.precioVentaEstimado) - linea.gastosComercialesEstimados,
           margenBrutoEstimado: ((linea.hectareasPlanificadas * linea.rindeEstimado * linea.precioVentaEstimado) - linea.gastosComercialesEstimados) - linea.costoProduccionEstimado,
@@ -324,11 +327,12 @@ function crearTx({ existente = crearPlanificacion(), alternativos = [] } = {}) {
     lineasActualizadas,
     planificacionesActualizadas,
     updateManyCalls,
+    fotos,
   };
 }
 
 test('cerrarPlanificacionEnTransaccion congela lineas y audita el cierre con antes y despues', async () => {
-  const { tx, auditorias, lineasActualizadas, planificacionesActualizadas } = crearTx();
+  const { tx, auditorias, lineasActualizadas, planificacionesActualizadas, fotos } = crearTx();
 
   const respuesta = await cerrarPlanificacionEnTransaccion(tx, 'plan-1', {
     origen: 'web',
@@ -346,6 +350,10 @@ test('cerrarPlanificacionEnTransaccion congela lineas y audita el cierre con ant
   assert.equal(respuesta.planificacion.lineas[0].ingresoBrutoEstimado, 6000);
   assert.equal(respuesta.planificacion.lineas[0].ingresoNetoEstimado, 5400);
   assert.equal(respuesta.planificacion.lineas[0].margenBrutoEstimado, 3900);
+  assert.equal(fotos.length, 1);
+  assert.equal(fotos[0].origen, 'cierre');
+  assert.equal(fotos[0].documento.lineas[0].protocolo.etapas[0].insumos[0].dosisPorHa, 50);
+  assert.equal(fotos[0].documento.lineas[0].margenBrutoActualizado, undefined);
 
   assert.equal(lineasActualizadas.length, 1);
   assert.equal(lineasActualizadas[0].where.id, 'linea-1');

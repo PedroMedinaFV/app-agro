@@ -471,6 +471,8 @@ Al modificar una feature existente:
 
 ## Estrategia de adopcion sobre lo existente
 
+La consulta externa de primera foto (2026-11-27) separa constructor/ETag, credenciales, caso de uso transaccional y routers. Tiene pruebas de permisos/aliases/foto historica con cliente transaccional sustituido y aserciones sobre la foto guardada al cerrar. El recorrido HTTP/PostgreSQL aprobo tras reactivar la base y corregir dos detalles del test: descripcion obligatoria del protocolo ficticio y encabezado de revalidacion de fetch. Verifica persistencia, trigger, vinculacion real, ciclo de credenciales y respuestas 200/304 segun Cache-Control. Contrato y operacion en [API_PLANIFICACION_EXTERNA.md](API_PLANIFICACION_EXTERNA.md).
+
 No hace falta detener el producto para refactorizar todo. La adopcion debe ser incremental:
 
 1. Cada feature nueva nace con tests y modularizacion.
