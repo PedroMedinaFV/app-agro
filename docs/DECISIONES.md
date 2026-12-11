@@ -1,5 +1,13 @@
 # Decisiones Tecnicas
 
+## 2026-11-27 - Base de gestion y borradores estructurados
+
+Se separa la foto historica aprobada de la base de gestion declarada y de las propuestas. La carga inicial en ALBOR se registra por documento (original o anexo), con referencia, fecha, actor y moneda expresamente declarada; copia la foto y crea version 1 inmutable. Las siguientes versiones se reservaran a confirmaciones de cambios efectivamente aplicados. No se considera esta declaracion una consulta/conciliacion automatica del ERP ni una conversion de moneda.
+
+Los borradores usan operaciones tipadas por linea y partidas, calculador puro y contratos compartidos. Copian antes/despues y costos de referencia sin editar maestros. Se preservan componentes propios del costo/gastos y se reutilizan las formulas del dominio. Actividad cambia mediante un protocolo validado; nuevas unidades siguen anexos. Alcance economico del calculo: lineas modificadas, con moneda/denominadores explicitados. Ambiguedades monetarias se bloquean en vez de asumir USD.
+
+Permisos y asignaciones se aplican a cada lectura/escritura. El operador ve solo sus campos y sus propios borradores; el registro inicial completo requiere administrador/planificador. Edicion optimista, lock por cliente y alta separada de update impiden pisar revisiones o apropiarse de un ID concurrente de otro cliente. La repeticion exacta del ultimo guardado devuelve lo ya persistido sin duplicar ediciones/auditoria. El bloque termina en borrador: no genera tareas ni notificaciones de aplicacion. Guia y evidencia en [CAMBIOS_PLANIFICACION_BORRADORES.md](CAMBIOS_PLANIFICACION_BORRADORES.md).
+
 ## 2026-11-27 - Presupuesto y diagnostico de transacciones de planificacion
 
 El P2028 de una corrida completa no identifica la causa del retraso: dos corridas aisladas aprobaron. Se conservan 60s de transaccion y 10s de adquisicion; se centraliza el envoltorio de guardado/cierre/alta de anexo y se miden conexion, etapas y confirmacion. Se elimina una lectura redundante de original al guardar anexos y la validacion de politica proyecta solo los atributos de integridad, sin snapshots completos. Los controles y la unidad de rollback permanecen en la transaccion.

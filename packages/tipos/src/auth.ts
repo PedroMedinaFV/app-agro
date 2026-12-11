@@ -3,6 +3,9 @@ import { Usuario } from './models/usuario';
 export type RolUsuario = 'admin' | 'planificador' | 'responsable_compras' | 'operador_campo';
 
 export type Permiso =
+  | 'cambios:leer'
+  | 'cambios:proponer'
+  | 'cambios:registrar-base'
   | 'erp:configurar'
   | 'erp:sincronizar'
   | 'erp:leer'
@@ -34,6 +37,7 @@ export type Permiso =
 
 export const permisosPorRol: Record<RolUsuario, Permiso[]> = {
   admin: [
+    'cambios:leer', 'cambios:proponer', 'cambios:registrar-base',
     'erp:configurar',
     'erp:sincronizar',
     'erp:leer',
@@ -64,6 +68,7 @@ export const permisosPorRol: Record<RolUsuario, Permiso[]> = {
     'auditoria:leer',
   ],
   planificador: [
+    'cambios:leer', 'cambios:proponer', 'cambios:registrar-base',
     'erp:leer',
     'campos:leer',
     'lotes:leer',
@@ -93,6 +98,7 @@ export const permisosPorRol: Record<RolUsuario, Permiso[]> = {
     'recorridas:leer',
   ],
   operador_campo: [
+    'cambios:leer', 'cambios:proponer',
     'erp:leer',
     'campos:leer',
     'lotes:leer',

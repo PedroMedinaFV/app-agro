@@ -22,3 +22,11 @@ test('operador_campo puede cargar registros operativos pero no configurar planif
 test('rol desconocido cae a permisos de operador_campo', () => {
   assert.deepEqual(obtenerPermisosRol('rol-inexistente'), obtenerPermisosRol('operador_campo'));
 });
+
+test('cambios de planificacion separan propuesta de registro de la base ERP', () => {
+  assert.equal(tienePermiso('operador_campo', 'cambios:proponer'), true);
+  assert.equal(tienePermiso('operador_campo', 'cambios:registrar-base'), false);
+  assert.equal(tienePermiso('planificador', 'cambios:registrar-base'), true);
+  assert.equal(tienePermiso('admin', 'cambios:registrar-base'), true);
+  assert.equal(tienePermiso('responsable_compras', 'cambios:leer'), false);
+});

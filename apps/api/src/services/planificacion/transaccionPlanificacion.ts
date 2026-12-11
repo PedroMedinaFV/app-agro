@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import type { Prisma, PrismaClient } from '@prisma/client';
 
-type Contexto = { operacion: 'guardar' | 'cerrar' | 'crear_anexo'; planificacionId: string; clienteId?: string };
+type Contexto = { operacion: 'guardar' | 'cerrar' | 'crear_anexo' | 'leer_cambios' | 'registrar_base_gestion' | 'simular_cambio' | 'guardar_borrador_cambio'; planificacionId: string; clienteId?: string };
 type Etapa = { nombre: string; duracionMs: number; completada: boolean };
 type Traza = { etapa: string; etapas: Etapa[]; ahora: () => number };
 const trazas = new AsyncLocalStorage<Traza>();
@@ -51,6 +51,7 @@ export async function ejecutarTransaccionPlanificacion<T>(
   try {
     return await cliente.$transaction(async (tx) => {
       esperaConexionMs = Math.round(ahora() - inicio);
+      traza.etapa = 'ejecutar_operacion';
       const resultado = await trazas.run(traza, () => tarea(tx));
       traza.etapa = 'confirmar_transaccion';
       return resultado;

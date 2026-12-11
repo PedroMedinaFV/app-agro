@@ -417,3 +417,4 @@ require('./padrones-maestros')({ prisma, request, clientes, usuarios, campos });
 require('./anexos-planificacion')({ prisma, request, clientes, usuarios, campos });
 require('./integraciones-externas')({ prisma, request, clientes, campos });
 require('./planificacion-timeout')({ prisma });
+require('./cambios-planificacion')({ prisma, request, clientes, campos, usuarios });

@@ -1,6 +1,6 @@
 # Primer entregable: planificacion, anexos, cambios y consulta externa
 
-Fecha de alcance: 2026-11-27. Prioridad acordada por el usuario. Planificacion/anexos y consulta externa implementados. Regresion completa posterior a las mejoras de timeout: 26/26 aprobados, incluidas fotos externas y expiracion real con rollback; el intento historico 24/25 queda documentado. Instalacion operativa de la migracion y consumidor externo real pendientes. Solicitudes de cambio y ejecucion manual comunicada siguen pendientes. No hay escritura en ALBOR.
+Fecha de alcance: 2026-11-27. Planificacion/anexos y consulta externa implementados; regresion previa de 26/26 aprobados despues de mejorar timeout. Avance siguiente: base de gestion y preparacion de borradores estructurados con simulacion y editor web implementados; comunicacion y confirmacion de cambios en ALBOR siguen pendientes. Instalacion operativa de las migraciones, consumidor externo real y recorrido manual pendientes. No hay escritura en ALBOR.
 
 ## Resultado esperado
 
@@ -18,7 +18,7 @@ La primera entrega de cambios mantiene ejecucion manual en ALBOR: se notifica al
 | Consulta externa | Primera foto aprobada de la original y de cada anexo, con el mismo esquema | Respuesta `data.planificacion` y `data.anexos`, snapshots historicos, autenticacion y prueba de consumo externo; los cambios posteriores se consultan en ALBOR |
 | Validacion y entrega | Pruebas, documentacion y preparacion del ambiente | Migraciones verificadas, controles automaticos y recorrido manual completo; limites conocidos explicitos |
 
-Planificacion/anexos ya tienen implementacion y pruebas previas, cuya instalacion/recorrido operativo debe comprobarse. Solicitudes de cambio y el contrato externo descrito aqui son trabajo pendiente. No marcar el entregable completo por la sola existencia del endpoint actual de consolidado.
+Planificacion/anexos y la consulta externa tienen implementacion/pruebas previas, con instalacion/recorrido operativo por comprobar. La preparacion de cambios agrega carga inicial declarada, base versionada y borradores comparativos; el circuito completo aun requiere comunicar al responsable y confirmar lo efectivamente aplicado. No marcar el entregable completo por la existencia de un borrador o del endpoint externo.
 
 ## Alcance minimo estructurado de las solicitudes
 
@@ -111,6 +111,8 @@ Si el consumidor necesita descubrir IDs sin depender de la pantalla, se puede ag
 Implementacion del bloque de consulta (2026-11-27): foto JSON persistida al cerrar cada documento y protegida contra UPDATE/DELETE; recuperacion de historicos solo desde snapshots suficientes; credenciales externas de alta/rotacion/revocacion administradas con sesion de admin, alcance por cliente/campos y autorizacion economica explicita. La familia se entrega completa o se rechaza; ETag cambia al aparecer otro anexo cerrado. No hay listado externo auxiliar ni cambios publicados. Tras reactivar PostgreSQL, el recorrido nuevo aprobo con 37 migraciones en un esquema temporal eliminado al finalizar. Esto no aplica la migracion al schema operativo ni reemplaza probar un consumidor externo real.
 
 ## Orden de ejecucion
+
+Bloque de preparacion implementado: [CAMBIOS_PLANIFICACION_BORRADORES.md](CAMBIOS_PLANIFICACION_BORRADORES.md). Version 1 inmutable por documento, declaracion de referencia/fecha/moneda ERP, borradores propios con edicion optimista e impacto sobre las lineas modificadas. El proximo paso de codigo es comunicar una revision inmutable a un responsable configurado, con tarea/notificacion y seguimiento; luego confirmar valores finales por item y avanzar el vigente. La lectura externa conserva las fotos iniciales.
 
 1. Reconciliar estado real de planificacion/anexos: migraciones instaladas, problemas pendientes y recorrido con datos reales. Validar cierre incompleto, retiro de lotes, anexos y consolidado.
 2. Definir base/version vigente de gestion y casos de cambio estructurados del alcance minimo. Mantener esa evolucion interna separada de las fotos aprobadas que publica la API externa.

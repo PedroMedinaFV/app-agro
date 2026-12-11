@@ -1,6 +1,6 @@
 # Gestion de cambios de campania y ejecucion en ALBOR
 
-Fecha: 2026-11-16. Estado: diseno corregido a partir de la aclaracion del usuario; pendiente de implementar. Sustituye la propuesta anterior de avisos/aprobaciones genericas entre roles. No modifica codigo, permisos, datos ni integraciones y no envia notificaciones reales.
+Fecha de diseno: 2026-11-16. Avance 2026-11-27: primer bloque implementado (base de gestion por documento, carga inicial declarada, borradores, calculo comparativo y editor web). Comunicacion al responsable, bandeja, confirmacion manual de cambios y ejecutor integrado siguen pendientes. Sustituye la propuesta anterior de avisos/aprobaciones genericas entre roles. Contratos, permisos, migracion y evidencia del bloque implementado en [CAMBIOS_PLANIFICACION_BORRADORES.md](CAMBIOS_PLANIFICACION_BORRADORES.md).
 
 Prioridad del 2026-11-27: este modulo integra el primer entregable junto con planificacion, anexos y consulta externa. Actividad por lote, superficies, dosis, indice de aplicacion e insumos deben tener representacion estructurada e impacto calculable en ese corte, segun [PRIMER_ENTREGABLE_PLANIFICACION.md](PRIMER_ENTREGABLE_PLANIFICACION.md). Aclaracion del usuario: la API externa entrega solo la primera foto de original/anexos (`data.planificacion` y `data.anexos`). No exporta solicitudes ni fotos modificadas por cambios; el consumidor obtiene la evolucion desde ALBOR. Las comparaciones de impacto y la trazabilidad de cambios se mantienen dentro de App.
 
@@ -136,4 +136,4 @@ Criterios de aceptacion: original intacta; un pendiente no modifica el vigente c
 
 Para la etapa integrada agregar pruebas de envio exitoso con aviso al responsable, respuesta asincrona, timeout con resultado incierto, reintento idempotente, aplicacion parcial, conflicto con cambios externos, recuperacion de trabajos tras reinicio y fallo de notificacion posterior a una escritura confirmada. El responsable no debe tener que repetir manualmente lo que la App ya ejecuto.
 
-Este documento reemplaza el enfoque anterior. No se implementan migraciones ni se modifica la planificacion cerrada como parte de esta correccion documental.
+Este documento conserva el diseno del circuito completo. El primer bloque implementado requiere `20261127140000_base_gestion_borradores_cambio`; mantiene intactas planificacion/anexos cerrados y no comunica ni ejecuta los borradores. La version vigente inicial es una declaracion manual de carga en ALBOR, no una conciliacion automatica. El proximo bloque incorpora revision enviada inmutable, responsable/tarea y notificacion; despues, confirmacion de valores realmente aplicados y nuevas versiones de gestion.

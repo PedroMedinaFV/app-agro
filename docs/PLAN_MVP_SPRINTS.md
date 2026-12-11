@@ -599,6 +599,8 @@ Quedan para version posterior:
 
 ## Proximo paso recomendado
 
+Avance 2026-11-27: base de gestion por documento y preparacion de cambios implementadas en API/web. Se registra carga inicial manual en ALBOR, moneda declarada y version inmutable; se preparan borradores propios con actividad/protocolo, superficie, rendimiento, dosis/indice, insumos/labores y calculo de impacto, permisos por campo y control de edicion. Requiere `20261127140000_base_gestion_borradores_cambio`. El siguiente bloque funcional es **comunicar a gestion**: revision enviada inmutable, responsable configurable, tarea/notificacion y seguimiento; despues confirmacion manual de los valores realmente aplicados y nuevas revisiones vigentes. Detalle y limites en [CAMBIOS_PLANIFICACION_BORRADORES.md](CAMBIOS_PLANIFICACION_BORRADORES.md). El entregable integral sigue abierto.
+
 Cerrar el primer entregable de planificacion, segun la prioridad del 2026-11-27:
 
 1. Verificar instalacion y recorrido real de planificacion/anexos, completando los pendientes funcionales que aparezcan.

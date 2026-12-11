@@ -26,6 +26,8 @@ model Usuario {
 }
 
 model Cliente {
+  versionesGestion VersionGestionPlanificacion[]
+  borradoresCambio BorradorCambioPlanificacion[]
   credencialesExternas CredencialExterna[]
   fotosPlanificacion FotoPlanificacion[]
   id                          String                        @id @default(uuid())
@@ -1054,6 +1056,8 @@ model ProtocoloInsumo {
 }
 
 model PlanificacionAgricola {
+  versionesGestion VersionGestionPlanificacion[]
+  borradoresCambio BorradorCambioPlanificacion[]
   fotoExportacion FotoPlanificacion?
   tipoDocumento          String                       @default("base")
   planificacionOriginalId String?
@@ -1088,6 +1092,43 @@ model PlanificacionAgricola {
   @@index([escenarioOriginal])
   @@index([escenarioBloqueadoPorId])
   @@unique([planificacionOriginalId, numeroAnexo])
+}
+
+model VersionGestionPlanificacion {
+  id String @id @default(uuid())
+  documentoId String
+  documento PlanificacionAgricola @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  clienteId String
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  numero Int
+  foto Json
+  moneda String
+  referenciaErp String
+  fechaCargaErp DateTime
+  registradaPor String
+  createdAt DateTime @default(now())
+  borradores BorradorCambioPlanificacion[]
+  @@unique([documentoId, numero])
+  @@index([clienteId, documentoId])
+}
+
+model BorradorCambioPlanificacion {
+  id String @id
+  documentoId String
+  documento PlanificacionAgricola @relation(fields: [documentoId], references: [id], onDelete: Restrict)
+  clienteId String
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  versionBaseId String
+  versionBase VersionGestionPlanificacion @relation(fields: [versionBaseId], references: [id], onDelete: Restrict)
+  autorId String
+  versionEdicion Int @default(1)
+  estado String @default("borrador")
+  motivo String
+  items Json
+  simulacion Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([clienteId, documentoId, autorId])
 }
 
 model PlanificacionAlcanceLote {

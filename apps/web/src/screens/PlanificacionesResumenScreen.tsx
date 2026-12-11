@@ -11,6 +11,7 @@ import type { PlanificacionAgricolaResumen } from '@agro/tipos';
 import { formatearNumero } from '../utils/formatters';
 
 type PlanificacionesResumenScreenProps = PlanificacionBaseProps & {
+  onVerCambios: (documentoId: string) => void;
   onVerAnexos: (originalId: string) => void;
   onEditarPlanificacion: (planificacionId: string) => void;
   onNuevoEscenario: (datos: { nombre: string; campaniaErpId: string; descripcion?: string }) => Promise<boolean>;
@@ -72,6 +73,7 @@ export function PlanificacionesResumenScreen({
   onNuevoEscenario,
   onCopiarEscenario,
   onVerAnexos,
+  onVerCambios,
 }: PlanificacionesResumenScreenProps) {
   const campaniaInicial = planificacionActiva?.campaniaErpId
     || campaniasDisponibles.find((campania) => campania.esActual)?.erpId
@@ -253,6 +255,7 @@ export function PlanificacionesResumenScreen({
                   <div className="table-icon-actions">
                     <IconButton icon="edit" label={`${item.estado === 'cerrada' || item.estado === 'deshabilitada' ? 'Ver' : 'Editar'} ${item.nombre}`} onClick={() => onEditarPlanificacion(item.id)} />
                     {item.escenarioOriginal && item.estado === 'cerrada' && <Button variant="small" onClick={() => onVerAnexos(item.id)}>Anexos y consolidado</Button>}
+                    {item.estado === 'cerrada' && (item.escenarioOriginal || item.tipoDocumento === 'anexo') && sesion.permisos.includes('cambios:proponer') && <Button variant="small" onClick={() => onVerCambios(item.id)}>Preparar cambios</Button>}
                     <IconButton icon="copy" label={`Copiar ${item.nombre}`} onClick={() => onCopiarEscenario(item.id)} disabled={!puedeEditarPlanificacionPorPermiso || guardandoPlanificacion || item.tipoDocumento === 'anexo' || item.estado === 'cerrada' || item.estado === 'deshabilitada'} />
                     <IconButton
                       icon="lock"

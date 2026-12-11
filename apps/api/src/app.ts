@@ -1,5 +1,6 @@
 import { resolverAliasesPadrones } from './middleware/aliasesPadrones';
 import express from 'express';
+import cambiosPlanificacionRuta from './routes/cambiosPlanificacion';
 import integracionesExternasRuta from './routes/integracionesExternas';
 import adminIntegracionesExternasRuta from './routes/adminIntegracionesExternas';
 import cors from 'cors';
@@ -59,6 +60,7 @@ export function crearApp() {
   app.use('/admin/asignaciones', autenticacionBasica, resolverAliasesPadrones, requierePermiso('usuarios:asignar-campos'), adminUsuariosCamposRuta);
   app.use('/admin/empresas-erp', autenticacionBasica, resolverAliasesPadrones, requierePermiso('erp:configurar'), adminEmpresasErpRuta);
   app.use('/planificacion', autenticacionBasica, resolverAliasesPadrones, planificacionRuta);
+  app.use('/gestion-planificacion', autenticacionBasica, resolverAliasesPadrones, cambiosPlanificacionRuta);
   app.use('/precios-app', autenticacionBasica, resolverAliasesPadrones, preciosReferenciaRuta);
   app.use('/precios-referencia', autenticacionBasica, resolverAliasesPadrones, preciosReferenciaRuta);
   app.use('/gastos-comerciales-app', autenticacionBasica, resolverAliasesPadrones, gastosComercialesReferenciaRuta);

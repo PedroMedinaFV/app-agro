@@ -2,6 +2,8 @@
 
 ## Decision MVP
 
+Para preparar cambios posteriores al cierre se agregan `cambios:leer` y `cambios:proponer` a administrador, planificador y operador; el operador queda limitado a sus campos ERP asignados y a sus borradores propios. `cambios:registrar-base` corresponde a administrador/planificador y exige el documento completo. Responsable de compras no recibe acceso nuevo a este modulo. Registrar una base o guardar un borrador no comunica ni confirma cambios ejecutados. El rol/destinatario de gestion se configurara en el bloque siguiente. Contrato y matriz especifica en [CAMBIOS_PLANIFICACION_BORRADORES.md](CAMBIOS_PLANIFICACION_BORRADORES.md). Volver a iniciar sesion para renovar la lista de permisos de la interfaz.
+
 Para el MVP cada usuario tiene un solo rol principal.
 
 Motivo:
